@@ -31,15 +31,16 @@
 
 В репозиторий **не входят**: логотип компании, музыкальный трек, озвучка и шрифты (у них свои лицензии), поэтому исходники анимации без них не запустятся как есть.
 
-## Права
-© Автор проекта. Все права защищены.
-Любое использование, копирование и распространение материалов только с письменного разрешения владельца. Лицензии на открытое использование нет.
-Логотип и название Kango Phygital принадлежат их владельцу. HADO является товарным знаком своего правообладателя.
+## Права и лицензия
+Видео, сценарий, анимация и код: © 2026 egowarka. Видео создано для показа в зале Kango Phygital.
 
+Материалы доступны на условиях [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ru): ими можно делиться со ссылкой на автора, но нельзя использовать в коммерческих целях и нельзя изменять или создавать на их основе производные работы.
+
+Не входят в лицензию и принадлежат своим владельцам: логотип и название Kango Phygital (показаны только для демонстрации работы в портфолио), товарный знак HADO, а также сторонняя музыка и озвучка. Подробнее в файле [LICENSE.md](LICENSE.md).
 ---
 
 # HADO tutorial video for a VR park hall (English summary)
 
 An animated tutorial for the AR game HADO, shown on a monitor in the Kango Phygital VR park hall (in active use). 1920×1080, 30 fps, about 58 s, seamless loop. Built with HTML/SVG, a deterministic `window.seek(t)` timeline, Playwright frame capture, Python-synthesised sound effects and ffmpeg assembly. Brand assets, music, voice and fonts are not included.
 
-All rights reserved. Any use only with the written permission of the owner.
+Licensed under CC BY-NC-ND 4.0 (see LICENSE.md). Brand assets (Kango Phygital logo and name, HADO trademark), third-party music and voice are not covered by this licence.
