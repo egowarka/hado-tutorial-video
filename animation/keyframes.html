@@ -1,0 +1,732 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>HADO — ключевые кадры</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800;900&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#040507; --lime:#C3F332; --green:#38E39A; --cyan:#22D3FF; --blue:#2F74FF;
+    --red:#FF3D57; --amber:#FFB21E; --orange:#FF7A1A; --text:#EEF4F8; --muted:#9DABB8;
+    --line:rgba(255,255,255,.12);
+    --brand:linear-gradient(90deg,#C3F332 0%,#38E39A 40%,#22C4FF 72%,#2F74FF 100%);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);width:1920px;height:1080px;overflow:hidden}
+  body{font-family:Manrope,"Segoe UI",Arial,sans-serif;color:var(--text);opacity:0}
+  body.ready{opacity:1}
+  #frame{position:relative;width:1920px;height:1080px;overflow:hidden;
+    background:
+      radial-gradient(700px 520px at 6% 4%, rgba(195,243,50,.13), transparent 70%),
+      radial-gradient(820px 600px at 100% 12%, rgba(34,196,255,.14), transparent 70%),
+      radial-gradient(900px 640px at 0% 100%, rgba(47,116,255,.12), transparent 70%),
+      radial-gradient(760px 520px at 100% 100%, rgba(56,227,154,.09), transparent 70%),
+      var(--bg);}
+  .abs{position:absolute}
+  svg{display:block}
+  .deco{position:absolute;inset:0;pointer-events:none}
+
+  /* ---------- top bar ---------- */
+  #top{position:absolute;left:48px;right:48px;top:26px;height:104px;display:flex;align-items:center;gap:26px}
+  #top .logo{width:104px;height:104px}
+  .logo{display:block;mix-blend-mode:screen;filter:saturate(1.2) contrast(1.15) brightness(1.05);
+    -webkit-mask-image:linear-gradient(to right,transparent 0,#000 7%,#000 93%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 8%,#000 92%,transparent 100%);
+    -webkit-mask-composite:source-in;mask-composite:intersect}
+  #top .sep{width:2px;height:64px;background:var(--line)}
+  #top .ttl{display:flex;align-items:center;gap:20px;font-family:Unbounded,sans-serif;font-weight:800;font-size:46px;letter-spacing:.03em;text-transform:uppercase}
+  #top .num{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--brand);color:#05070a;font-size:30px;font-weight:900}
+  #top .dots{margin-left:auto;display:flex;gap:12px;align-items:center}
+  #top .dots i{display:block;width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.16)}
+  #top .dots i.on{width:46px;border-radius:9px;background:var(--brand);box-shadow:0 0 14px rgba(34,211,255,.6)}
+  #top .dots i.done{background:rgba(195,243,50,.55)}
+  #top.hide{display:none}
+
+  /* ---------- progress ---------- */
+  #prog{position:absolute;left:0;bottom:0;height:7px;background:var(--brand);box-shadow:0 0 12px rgba(34,211,255,.7)}
+
+  /* ---------- subtitles ---------- */
+  #sub{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);max-width:1700px;width:max-content;
+    font-family:Manrope,sans-serif;font-weight:800;font-size:52px;line-height:1.22;text-align:center;color:#fff;
+    padding:18px 48px 20px;border-radius:28px;background:rgba(4,6,9,.82);border:2px solid rgba(255,255,255,.12);
+    box-shadow:0 10px 40px rgba(0,0,0,.6);text-wrap:balance}
+  #sub::before{content:"";position:absolute;left:40px;right:40px;top:-2px;height:4px;border-radius:2px;background:var(--brand)}
+  #sub:empty{display:none}
+
+  /* ---------- scenes ---------- */
+  .scene{position:absolute;inset:0;display:none}
+  .scene.on{display:block}
+  .scene > svg.stage{position:absolute;left:0;top:0;width:1920px;height:1080px}
+
+  .card{position:absolute;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));
+    border:2px solid var(--line);border-radius:28px}
+  .card::before{content:"";position:absolute;left:30px;right:30px;top:-2px;height:4px;border-radius:2px;background:var(--brand);opacity:.9}
+  .ch{font-family:Unbounded,sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.02em}
+
+  /* sc1 / sc6 hero */
+  .hero-logo{position:absolute;left:50%;transform:translateX(-50%)}
+  .hado{position:absolute;left:0;right:0;text-align:center;font-family:Unbounded,sans-serif;font-weight:900;line-height:1;letter-spacing:.03em;
+    background:var(--brand);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 30px rgba(34,211,255,.38))}
+  .tagline{position:absolute;left:0;right:0;text-align:center;font-family:Unbounded,sans-serif;font-weight:800;font-size:46px;letter-spacing:.02em}
+  .tagline span{background:var(--brand);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+  /* sc2 chips */
+  .chips{position:absolute;left:60px;right:60px;top:156px;display:flex;justify-content:center;gap:22px}
+  .chip{display:flex;align-items:center;gap:14px;padding:12px 26px 12px 14px;border-radius:40px;border:2px solid var(--line);background:rgba(255,255,255,.05);
+    font-weight:800;font-size:30px;white-space:nowrap;color:#C9D4DD}
+  .chip b{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-family:Unbounded;font-size:20px;font-weight:900;background:rgba(255,255,255,.14);color:#fff}
+  .chip.on{border-color:rgba(195,243,50,.65);color:#fff;background:rgba(195,243,50,.10)}
+  .chip.on b{background:var(--brand);color:#05070a}
+
+  /* right info cards (sc3, sc4) */
+  .side{left:1374px;top:186px;width:498px;height:610px;padding:28px 30px}
+  .side .ch{font-size:30px;line-height:1.15}
+  .stp{display:grid;grid-template-columns:50px 1fr;gap:16px;align-items:start;font-size:29px;line-height:1.25;font-weight:700;color:#D3DCE4;margin-top:16px}
+  .stp b{color:#fff}
+  .stp .n{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font-family:Unbounded;font-weight:900;font-size:22px;color:#05070a;background:var(--lime)}
+  .stp .n.c{background:var(--cyan)}
+  .stp .n.o{background:var(--amber)}
+  .row2{display:flex;align-items:center;gap:22px;margin-top:22px;font-size:29px;font-weight:700;line-height:1.2;color:#D3DCE4}
+  .row2 svg{flex:none}
+  .row2 b{display:block;font-family:Unbounded;font-weight:900;font-size:42px;color:#fff;margin-bottom:4px}
+  .grad{background:var(--brand);-webkit-background-clip:text;background-clip:text;color:transparent !important}
+  .hr{height:2px;background:var(--line);margin:22px 0 6px}
+
+  /* sc5 */
+  .s5head{position:absolute;left:60px;right:60px;top:150px;height:70px;display:flex;align-items:center;justify-content:center;gap:22px}
+  .badge{font-family:Unbounded;font-weight:800;font-size:26px;padding:10px 26px;border-radius:40px;border:2px solid rgba(195,243,50,.6);color:var(--lime);background:rgba(195,243,50,.09);white-space:nowrap}
+  .note{display:flex;align-items:center;gap:16px;font-size:33px;font-weight:800;color:#fff;padding:8px 28px 8px 12px;border-radius:40px;background:rgba(34,211,255,.10);border:2px solid rgba(34,211,255,.5);white-space:nowrap}
+  .note svg{width:54px;height:54px}
+  .s5cards{position:absolute;left:60px;right:60px;top:236px;height:622px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:28px}
+  .s5cards .card{position:relative;padding:20px 24px 18px;display:flex;flex-direction:column}
+  .tag{align-self:flex-start;font-family:Unbounded;font-weight:800;font-size:24px;letter-spacing:.04em;color:#05070a;background:var(--lime);border-radius:12px;padding:8px 16px}
+  .tag.c{background:var(--cyan)}
+  .tag.r{background:var(--red);color:#fff}
+  .s5cards svg.fig{width:100%;height:360px;margin-top:6px}
+  .s5cards .stp{font-size:26px;margin-top:10px;grid-template-columns:42px 1fr;gap:12px}
+  .s5cards .stp .n{width:42px;height:42px;font-size:19px;background:transparent;border:3px solid rgba(255,255,255,.5);color:#fff}
+  .card.hit{border-color:rgba(255,61,87,.6);background:linear-gradient(180deg,rgba(255,61,87,.16),rgba(255,61,87,.04))}
+  .card.hit::before{background:linear-gradient(90deg,#FF3D57,#FF7A1A)}
+  .rbar{margin-top:6px}
+  .rbar .lbl{display:flex;justify-content:space-between;align-items:baseline;font-family:Unbounded;font-weight:800;font-size:24px;color:#FF8E9E}
+  .rbar .lbl span:last-child{font-size:34px;color:#FF3D57}
+  .rbar .trk{position:relative;height:30px;border-radius:15px;background:#1B2430;border:2px solid #3A4656;margin-top:8px;overflow:hidden}
+  .rbar .ghost{position:absolute;left:0;top:0;bottom:0;width:72%;border-radius:15px;border:3px dashed rgba(255,61,87,.85);background:repeating-linear-gradient(-45deg,rgba(255,61,87,.20) 0 10px,transparent 10px 20px)}
+  .hit .txt{margin-top:16px;font-size:27px;line-height:1.25;font-weight:700;color:#E2E8EE}
+  .hit .txt b{color:#FF8E9E}
+
+  /* sc6 */
+  .tiles{position:absolute;left:0;right:0;top:470px;display:flex;justify-content:center;gap:40px}
+  .tile{width:500px;height:270px;border-radius:32px;border:2px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02));
+    position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .tile::before{content:"";position:absolute;left:34px;right:34px;top:-2px;height:5px;border-radius:3px;background:var(--brand)}
+  .tile .big{font-family:Unbounded;font-weight:900;font-size:136px;line-height:1;background:var(--brand);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap;filter:drop-shadow(0 0 18px rgba(34,211,255,.35))}
+  .tile .big small{font-size:58px;font-weight:800}
+  .tile .p{margin-top:14px;font-family:Unbounded;font-weight:800;font-size:30px;text-transform:uppercase;letter-spacing:.04em}
+  #check{display:none}
+</style>
+</head>
+<body>
+
+<!-- ============ shared SVG defs (from assets/hado-poster.html + large-scale variants) ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gBrand" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#C3F332"/><stop offset=".4" stop-color="#38E39A"/>
+      <stop offset=".72" stop-color="#22C4FF"/><stop offset="1" stop-color="#2F74FF"/>
+    </linearGradient>
+    <linearGradient id="gAmmo" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFD23A"/><stop offset="1" stop-color="#FF7A1A"/>
+    </linearGradient>
+    <radialGradient id="gBall" cx=".45" cy=".45" r=".55">
+      <stop offset="0" stop-color="#FFFFFF"/><stop offset=".25" stop-color="#E9FFFF"/>
+      <stop offset=".55" stop-color="#5FE6FF"/><stop offset="1" stop-color="#2F74FF" stop-opacity=".0"/>
+    </radialGradient>
+    <linearGradient id="gTrail" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#22D3FF" stop-opacity="0"/><stop offset="1" stop-color="#9FF3FF" stop-opacity=".9"/>
+    </linearGradient>
+    <linearGradient id="gShield" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9FF3FF" stop-opacity=".55"/><stop offset="1" stop-color="#22D3FF" stop-opacity=".18"/>
+    </linearGradient>
+    <linearGradient id="gScene" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0B1830"/><stop offset=".6" stop-color="#081020"/><stop offset="1" stop-color="#03060C"/>
+    </linearGradient>
+    <radialGradient id="gRedFlash" cx=".5" cy=".5" r=".7">
+      <stop offset="0" stop-color="#FF3D57" stop-opacity=".18"/><stop offset=".6" stop-color="#FF3D57" stop-opacity=".45"/><stop offset="1" stop-color="#FF1030" stop-opacity=".95"/>
+    </radialGradient>
+    <pattern id="scanB" width="4" height="3.2" patternUnits="userSpaceOnUse">
+      <rect width="4" height="3.2" fill="rgba(34,211,255,.20)"/><rect width="4" height="1.1" fill="rgba(170,240,255,.6)"/>
+    </pattern>
+    <pattern id="scanR" width="4" height="3.2" patternUnits="userSpaceOnUse">
+      <rect width="4" height="3.2" fill="rgba(255,61,87,.22)"/><rect width="4" height="1.1" fill="rgba(255,170,180,.6)"/>
+    </pattern>
+    <pattern id="scanS" width="4" height="3" patternUnits="userSpaceOnUse">
+      <rect width="4" height="3" fill="rgba(34,211,255,.10)"/><rect width="4" height="1" fill="rgba(190,248,255,.55)"/>
+    </pattern>
+    <!-- fine stripes for petals drawn at scale 2..3.5 (pattern scales with the <use> transform) -->
+    <pattern id="scanBf" width="4" height="1.5" patternUnits="userSpaceOnUse">
+      <rect width="4" height="1.5" fill="rgba(34,211,255,.22)"/><rect width="4" height=".55" fill="rgba(170,240,255,.7)"/>
+    </pattern>
+    <pattern id="scanRf" width="4" height="1.5" patternUnits="userSpaceOnUse">
+      <rect width="4" height="1.5" fill="rgba(255,61,87,.24)"/><rect width="4" height=".55" fill="rgba(255,170,180,.7)"/>
+    </pattern>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="2.4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="glowBig" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="glowPx" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="7" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <marker id="arrL" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 L2.5 5Z" fill="#C3F332"/>
+    </marker>
+    <marker id="arrC" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 L2.5 5Z" fill="#22D3FF"/>
+    </marker>
+    <marker id="arrW" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 L2.5 5Z" fill="#FFFFFF"/>
+    </marker>
+
+    <!-- petal: tip points to +y (toward the player's centre) -->
+    <path id="petalShape" d="M-21 -13 Q0 -25 21 -13 Q26 -9 22 -3 L4 14 Q0 18 -4 14 L-22 -3 Q-26 -9 -21 -13Z"/>
+    <g id="petalB"><use href="#petalShape" fill="url(#scanB)" stroke="#6BE6FF" stroke-width="2.2" stroke-linejoin="round"/></g>
+    <g id="petalR"><use href="#petalShape" fill="url(#scanR)" stroke="#FF6B80" stroke-width="2.2" stroke-linejoin="round"/></g>
+    <g id="petalBf"><use href="#petalShape" fill="url(#scanBf)" stroke="#6BE6FF" stroke-width="1.5" stroke-linejoin="round"/></g>
+    <g id="petalRf"><use href="#petalShape" fill="url(#scanRf)" stroke="#FF6B80" stroke-width="1.5" stroke-linejoin="round"/></g>
+    <g id="flowerB" filter="url(#glow)">
+      <use href="#petalB" transform="translate(0,-40)"/>
+      <use href="#petalB" transform="rotate(90) translate(0,-40)"/>
+      <use href="#petalB" transform="rotate(180) translate(0,-40)"/>
+      <use href="#petalB" transform="rotate(270) translate(0,-40)"/>
+    </g>
+    <g id="flowerR" filter="url(#glow)">
+      <use href="#petalR" transform="translate(0,-40)"/>
+      <use href="#petalR" transform="rotate(90) translate(0,-40)"/>
+      <use href="#petalR" transform="rotate(180) translate(0,-40)"/>
+      <use href="#petalR" transform="rotate(270) translate(0,-40)"/>
+    </g>
+    <g id="flowerBf" filter="url(#glow)">
+      <use href="#petalBf" transform="translate(0,-40)"/>
+      <use href="#petalBf" transform="rotate(90) translate(0,-40)"/>
+      <use href="#petalBf" transform="rotate(180) translate(0,-40)"/>
+      <use href="#petalBf" transform="rotate(270) translate(0,-40)"/>
+    </g>
+    <g id="flowerRf" filter="url(#glow)">
+      <use href="#petalRf" transform="translate(0,-40)"/>
+      <use href="#petalRf" transform="rotate(90) translate(0,-40)"/>
+      <use href="#petalRf" transform="rotate(180) translate(0,-40)"/>
+      <use href="#petalRf" transform="rotate(270) translate(0,-40)"/>
+    </g>
+
+    <!-- front-facing player pictogram, origin = chest centre -->
+    <g id="figF">
+      <circle cx="0" cy="-34" r="11" fill="currentColor"/>
+      <rect x="-13" y="-39" width="26" height="9" rx="3" fill="#0A0F15"/>
+      <rect x="-10" y="-35.8" width="20" height="1.6" rx=".8" fill="#22D3FF"/>
+      <rect x="-12" y="-20" width="24" height="38" rx="9" fill="currentColor"/>
+      <path d="M-14 -14 L-23 10 M14 -14 L23 10" stroke="currentColor" stroke-width="8" stroke-linecap="round" fill="none"/>
+      <path d="M-6 16 L-8 50 M6 16 L8 50" stroke="currentColor" stroke-width="9" stroke-linecap="round" fill="none"/>
+    </g>
+
+    <!-- side-facing body (facing right), no front arm -->
+    <g id="figS">
+      <path d="M50 46 L38 64 L40 82" stroke="#7F8D99" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <path d="M46 82 L36 120 M46 82 L58 118" stroke="#DCE5EC" stroke-width="9" stroke-linecap="round" fill="none"/>
+      <path d="M50 38 L46 84" stroke="#DCE5EC" stroke-width="15" stroke-linecap="round" fill="none"/>
+      <circle cx="50" cy="22" r="11" fill="#DCE5EC"/>
+      <rect x="52" y="16.5" width="13" height="9" rx="2.5" fill="#0A0F15"/>
+      <rect x="61" y="18.5" width="3" height="5" rx="1" fill="#22D3FF"/>
+    </g>
+
+    <!-- energy ball -->
+    <g id="ball">
+      <circle r="15" fill="url(#gBall)" filter="url(#glowBig)"/>
+      <circle r="7" fill="#fff" opacity=".9"/>
+      <path d="M-9 -4 Q0 -12 9 -3 M-8 5 Q1 11 9 3" stroke="#BFF6FF" stroke-width="1.4" fill="none" opacity=".9"/>
+    </g>
+
+    <!-- crosshair -->
+    <g id="cross" stroke="#C3F332" stroke-width="2" fill="none" filter="url(#glow)">
+      <circle r="9"/>
+      <path d="M0 -15 V-11 M0 11 V15 M-15 0 H-11 M11 0 H15" stroke-linecap="round"/>
+      <circle r="1.6" fill="#C3F332" stroke="none"/>
+    </g>
+
+    <!-- goggle frame shape (200 x 110) -->
+    <path id="visor" d="M14 6 H186 Q196 6 196 16 V88 Q196 104 180 104 H124 Q112 104 106 94 Q100 85 94 94 Q88 104 76 104 H20 Q4 104 4 88 V16 Q4 6 14 6Z"/>
+    <clipPath id="visorClip"><use href="#visor"/></clipPath>
+  </defs>
+</svg>
+
+<div id="frame">
+  <!-- low-poly shards (arena wall) -->
+  <svg class="deco" viewBox="0 0 1920 1080" aria-hidden="true">
+    <g fill="none" stroke-width="2" opacity=".45">
+      <path d="M1230 8 L1400 46 L1306 58Z" stroke="#22C4FF"/>
+      <path d="M8 420 L58 372 L60 520Z" stroke="#22C4FF"/>
+      <path d="M1858 560 L1912 470 L1912 660Z" stroke="#C3F332"/>
+      <path d="M520 10 L650 34 L560 60Z" stroke="#C3F332"/>
+      <path d="M8 760 L60 840 L8 900Z" stroke="#2F74FF"/>
+      <path d="M1700 980 L1800 920 L1760 1010Z" stroke="#38E39A"/>
+    </g>
+    <g fill="#22C4FF" opacity=".05">
+      <path d="M1600 0 L1920 0 L1920 210Z"/><path d="M0 860 L0 1080 L260 1080Z"/><path d="M1700 1080 L1920 860 L1920 1080Z"/>
+      <path d="M0 0 L240 0 L0 150Z"/>
+    </g>
+  </svg>
+
+  <!-- top bar -->
+  <div id="top">
+    <img class="logo" src="../assets/logo.jpg" alt="">
+    <div class="sep"></div>
+    <div class="ttl"><span class="num" id="topNum">2</span><span id="topTitle">Цель игры</span></div>
+    <div class="dots" id="dots"></div>
+  </div>
+
+  <!-- ============ SCENE 1 — HOOK ============ -->
+  <section class="scene" id="sc1">
+    <svg class="stage" viewBox="0 0 1920 1080" id="sc1svg"></svg>
+    <img class="logo hero-logo" src="../assets/logo.jpg" alt="" style="top:24px;width:236px;height:236px">
+    <div class="hado" style="top:236px;font-size:250px">HADO</div>
+    <div class="tagline" style="top:528px">AR-битва <span>энергошарами</span></div>
+  </section>
+
+  <!-- ============ SCENE 2 — GOAL ============ -->
+  <section class="scene" id="sc2">
+    <svg class="stage" viewBox="0 0 1920 1080" id="sc2svg"></svg>
+    <div class="card side">
+      <div class="ch">4 лепестка = здоровье</div>
+      <div class="stp" style="margin-top:12px"><span class="n" style="background:var(--red);color:#fff">✕</span><span><b>Выбей все 4</b> — и тогда:</span></div>
+      <div class="row2">
+        <svg viewBox="-70 -70 140 140" width="132" height="132">
+          <circle r="56" fill="rgba(0,0,0,.6)" stroke="#3A4450" stroke-width="9"/>
+          <circle r="56" fill="none" stroke="#FFB21E" stroke-width="9" stroke-dasharray="235 400" transform="rotate(-90)" stroke-linecap="round" filter="url(#glow)"/>
+          <text y="14" text-anchor="middle" font-family="Unbounded" font-weight="900" font-size="50" fill="#FFF">2</text>
+          <text y="38" text-anchor="middle" font-family="Manrope" font-weight="800" font-size="17" fill="#FFB21E">СЕК</text>
+        </svg>
+        <div><b style="color:#FFB21E">2 сек</b>соперник вне игры</div>
+      </div>
+      <div class="row2">
+        <svg viewBox="-70 -70 140 140" width="132" height="132">
+          <circle r="62" fill="rgba(34,196,255,.09)" stroke="url(#gBrand)" stroke-width="4"/>
+          <text y="22" text-anchor="middle" font-family="Unbounded" font-weight="900" font-size="64" fill="url(#gBrand)" filter="url(#glow)">+1</text>
+        </svg>
+        <div><b class="grad">+1 очко</b>твоей команде</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SCENE 3 — ATTACK ============ -->
+  <section class="scene" id="sc3">
+    <svg class="stage" viewBox="0 0 1920 1080" id="sc3svg"></svg>
+    <div class="card side">
+      <div class="ch">Удар по воздуху</div>
+      <svg viewBox="20 8 175 118" style="width:438px;height:296px;margin-top:8px" id="sc3fig"></svg>
+      <div class="stp"><span class="n">1</span><span><b>Целься головой</b> — шар летит в крестик</span></div>
+      <div class="stp"><span class="n">2</span><span><b>Резко выбрось руку</b> — датчик запустит шар</span></div>
+    </div>
+  </section>
+
+  <!-- ============ SCENE 4 — LEAD ============ -->
+  <section class="scene" id="sc4">
+    <svg class="stage" viewBox="0 0 1920 1080" id="sc4svg"></svg>
+    <div class="card side">
+      <div class="ch">Стреляй на опережение</div>
+      <div class="stp" style="margin-top:14px"><span class="n">→</span><span>Целься <b>перед соперником</b> — туда, где он будет</span></div>
+      <div class="hr"></div>
+      <div class="ch" style="margin-top:14px">Не жалей патроны</div>
+      <svg viewBox="0 0 440 150" style="width:438px;height:150px;margin-top:12px" id="sc4ammo"></svg>
+      <div class="stp" style="margin-top:6px"><span class="n o">↻</span><span>Они <b>быстро перезаряжаются</b> — стреляй чаще</span></div>
+    </div>
+  </section>
+
+  <!-- ============ SCENE 5 — SHIELD ============ -->
+  <section class="scene" id="sc5">
+    <div class="s5head">
+      <span class="badge">1 щит на раунд</span>
+      <span class="note">
+        <svg viewBox="0 0 54 54"><g fill="none" stroke-linecap="round">
+          <rect x="6" y="15" width="42" height="24" rx="9" stroke="#22D3FF" stroke-width="4"/>
+          <rect x="19" y="11" width="16" height="32" rx="4" fill="#C3F332" stroke="none"/>
+          <path d="M23 20 H31 M23 27 H31 M23 34 H31" stroke="#05070a" stroke-width="2.4"/></g></svg>
+        Жест зависит от того, какой стороной надет браслет
+      </span>
+    </div>
+    <div class="s5cards">
+      <div class="card">
+        <span class="tag">А · вниз → резко вверх</span>
+        <svg class="fig" viewBox="0 0 170 140" id="sc5a"></svg>
+        <div class="stp"><span class="n">1</span><span><b>Опусти руку вниз</b> — шкала заполняется</span></div>
+        <div class="stp"><span class="n">2</span><span>Шкала полная → <b>резко вверх</b>, как апперкот</span></div>
+      </div>
+      <div class="card">
+        <span class="tag c">Б · вверх → резко вниз</span>
+        <svg class="fig" viewBox="0 0 170 140" id="sc5b"></svg>
+        <div class="stp"><span class="n">1</span><span><b>Подними руку вверх</b> — шкала заполняется</span></div>
+        <div class="stp"><span class="n">2</span><span>Шкала полная → <b>резко опусти вниз</b></span></div>
+      </div>
+      <div class="card hit">
+        <span class="tag r">Ранили при зарядке</span>
+        <svg viewBox="0 0 200 110" style="width:100%;height:274px;margin-top:12px" id="sc5c"></svg>
+        <div class="rbar">
+          <div class="lbl"><span>Шкала щита</span><span>0% · СБРОС!</span></div>
+          <div class="trk"><div class="ghost"></div></div>
+        </div>
+        <div class="txt">Заденут во время зарядки — <b>шкала сбросится</b>, заряжай заново</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SCENE 6 — FINAL ============ -->
+  <section class="scene" id="sc6">
+    <svg class="stage" viewBox="0 0 1920 1080" id="sc6svg"></svg>
+    <img class="logo hero-logo" src="../assets/logo.jpg" alt="" style="top:22px;width:210px;height:210px">
+    <div class="hado" style="top:222px;font-size:170px">HADO</div>
+    <div class="tiles">
+      <div class="tile"><div class="big">80 <small>сек</small></div><div class="p">один раунд</div></div>
+      <div class="tile"><div class="big">4–5</div><div class="p">раундов за игру</div></div>
+    </div>
+  </section>
+
+  <div id="sub"></div>
+  <div id="prog"></div>
+</div>
+<pre id="check"></pre>
+
+<script>
+/* ===================== timeline data (copied from audio/voice/timings.json) ===================== */
+const TOTAL = 57.61;
+const SCENES = [
+  {n:1,title:"",start:0.5,end:3.9,key:2.0,subs:[["Хочешь играть в Хадо? Разберём правила за минуту!",0.5,3.9]]},
+  {n:2,title:"Цель игры",start:4.5,end:14.53,key:11.0,subs:[
+    ["У каждого игрока четыре лепестка — это его здоровье.",4.5,8.33],
+    ["Выбей их все — соперник выйдет из строя на две секунды, а твоя команда получит очко!",8.33,14.53]]},
+  {n:3,title:"Атака",start:15.13,end:22.36,key:20.0,subs:[
+    ["Целься головой — шар полетит точно в крестик.",15.13,18.59],
+    ["Резко выбрось руку вперёд, и датчик запустит шар!",18.59,22.36]]},
+  {n:4,title:"Опережение",start:22.96,end:30.77,key:25.5,subs:[
+    ["Соперник движется — стреляй на опережение, туда, где он будет!",22.96,27.45],
+    ["А патроны не жалей: они быстро перезаряжаются!",27.45,30.77]]},
+  {n:5,title:"Щит",start:31.37,end:50.44,key:48.0,subs:[
+    ["Щит даётся один раз за раунд.",31.37,33.6],
+    ["Как делать жест — зависит от того, какой стороной надет браслет.",33.6,38.52],
+    ["Либо руку вниз, дождись полной шкалы и резко вверх, как апперкот.",38.52,43.52],
+    ["Либо наоборот: руку вверх и резко вниз.",43.52,46.52],
+    ["Но если заденут во время зарядки — шкала сбросится!",46.52,50.44]]},
+  {n:6,title:"",start:51.04,end:56.61,key:53.0,subs:[
+    ["Раунд — восемьдесят секунд. Двигайся, уклоняйся, стреляй!",51.04,55.92],
+    ["Погнали!",55.92,56.61]]},
+];
+
+/* ===================== drawing helpers ===================== */
+const VISOR = "M14 6 H186 Q196 6 196 16 V88 Q196 104 180 104 H124 Q112 104 106 94 Q100 85 94 94 Q88 104 76 104 H20 Q4 104 4 88 V16 Q4 6 14 6Z";
+function visorD(tx,ty,sx,sy){
+  let out="",cmd="",k=0;
+  for(const tok of VISOR.match(/[A-Za-z]|-?[\d.]+/g)){
+    if(/[A-Za-z]/.test(tok)){cmd=tok;k=0;out+=tok+" ";continue;}
+    const v=+tok; let r;
+    if(cmd==="H") r=tx+v*sx; else if(cmd==="V") r=ty+v*sy; else r=(k%2===0)?tx+v*sx:ty+v*sy;
+    k++; out+=r.toFixed(1)+" ";
+  }
+  return out;
+}
+let gid=0;
+function trail(x1,y1,x2,y2,w){ // tapered glowing trail ending at (x2,y2)
+  const id="tr"+(gid++), dx=x2-x1, dy=y2-y1, L=Math.hypot(dx,dy), nx=-dy/L, ny=dx/L, w0=w*.12, w1=w/2;
+  const p=[[x1+nx*w0,y1+ny*w0],[x2+nx*w1,y2+ny*w1],[x2-nx*w1,y2-ny*w1],[x1-nx*w0,y1-ny*w0]].map(a=>a.map(v=>v.toFixed(1)).join(",")).join(" ");
+  return `<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">
+    <stop offset="0" stop-color="#22D3FF" stop-opacity="0"/><stop offset=".7" stop-color="#5FE6FF" stop-opacity=".55"/><stop offset="1" stop-color="#CFFAFF" stop-opacity=".95"/></linearGradient></defs>
+    <polygon points="${p}" fill="url(#${id})" filter="url(#glowPx)"/>`;
+}
+const ball=(x,y,s)=>`<use href="#ball" transform="translate(${x},${y}) scale(${s})"/>`;
+const fig=(x,y,s,col,rot=0,op=1)=>`<g transform="translate(${x},${y}) rotate(${rot}) scale(${s})" style="color:${col}" opacity="${op}"><use href="#figF"/></g>`;
+const flower=(x,y,s,team,op=1)=>`<g transform="translate(${x},${y}) scale(${s})" opacity="${op}"><use href="#flower${team}f"/></g>`;
+const player=(x,y,s,team,col,op=1)=>fig(x,y+6*s,s,col,0,op)+flower(x,y,s,team,op);
+function floorGrid(cx,hy,bottom,xl,xr){
+  let d="";
+  for(const y of [hy+40,hy+100,hy+180,hy+290]) d+=`M${xl} ${y} H${xr} `;
+  for(let i=-6;i<=6;i++) d+=`M${cx} ${hy} L${cx+i*230} ${bottom} `;
+  return `<path d="${d}" stroke="#22C4FF" stroke-width="2.2" opacity=".26" fill="none"/>
+    <path d="M${xl} ${hy} H${xr}" stroke="#22C4FF" stroke-width="2" opacity=".35"/>`;
+}
+function ammoRow(x,y,w,h,gap,states){
+  return states.map((s,i)=>{
+    const X=x+i*(w+gap);
+    if(s>=1) return `<rect x="${X}" y="${y}" width="${w}" height="${h}" rx="${h*.24}" fill="url(#gAmmo)" filter="url(#glow)"/>`;
+    let r=`<rect x="${X}" y="${y}" width="${w}" height="${h}" rx="${h*.24}" fill="rgba(255,178,30,.06)" stroke="#FFB21E" stroke-width="${Math.max(2,h*.08)}" opacity=".7"/>`;
+    if(s>0) r+=`<rect x="${X}" y="${y+h*(1-s)}" width="${w}" height="${h*s}" rx="${h*.18}" fill="url(#gAmmo)" opacity=".9"/>`;
+    return r;
+  }).join("");
+}
+function shieldBar(x,y,w,h,frac){
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h/2}" fill="#152030" stroke="#2F4258" stroke-width="2"/>`+
+    (frac>0?`<rect x="${x}" y="${y}" width="${w*frac}" height="${h}" rx="${h/2}" fill="url(#gBrand)"/>`:"");
+}
+function petalInd(cx,cy,r,states,team){ // states: 1 = team colour, 0 = black (lost)
+  const col=team==="B"?["#2F74FF","#7FB0FF","#1E3A5C"]:["#FF3D57","#FF8E9E","#5C1E28"];
+  const s=r/68;
+  return `<g transform="translate(${cx},${cy})"><circle r="${r}" fill="#000" stroke="${col[2]}" stroke-width="3"/>
+    <g transform="scale(${s})">`+[0,90,180,270].map((a,i)=>`<use href="#petalShape" transform="rotate(${a}) translate(0,-40)" fill="${states[i]?col[0]:"#0B0E13"}" stroke="${states[i]?col[1]:"#3A4656"}" stroke-width="4"/>`).join("")+`</g></g>`;
+}
+function label(x,y,txt,col,size=24,anchor="middle",font="Unbounded",weight=800){
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-family="${font}" font-weight="${weight}" font-size="${size}" fill="${col}" letter-spacing=".04em">${txt}</text>`;
+}
+function pill(cx,cy,txt,col,size=28,bg="rgba(4,6,9,.82)"){
+  const w=txt.length*size*.92+60;
+  return `<g transform="translate(${cx},${cy})"><rect x="${-w/2}" y="${-size*1.05}" width="${w}" height="${size*2.1}" rx="${size*1.05}" fill="${bg}" stroke="${col}" stroke-width="3"/>
+    <text y="${size*.36}" text-anchor="middle" font-family="Unbounded" font-weight="800" font-size="${size}" fill="${col}" letter-spacing=".03em">${txt}</text></g>`;
+}
+const star=(x,y,s,col)=>`<path transform="translate(${x},${y}) scale(${s})" d="M0 -7 L2 -2 L7 0 L2 2 L0 7 L-2 2 L-7 0 L-2 -2Z" fill="${col}"/>`;
+
+/* visor stage shared by scenes 3 and 4: frame at x 96..1324, y 187..795 */
+const VS={tx:70,ty:150,sx:6.4,sy:6.2};
+const VX=u=>VS.tx+u*VS.sx, VY=v=>VS.ty+v*VS.sy;
+function visorStage(id,inner,over=""){
+  const d=visorD(VS.tx,VS.ty,VS.sx,VS.sy);
+  return `<defs><clipPath id="${id}"><path d="${d}"/></clipPath></defs>
+  <path d="${d}" fill="url(#gScene)"/>
+  <g clip-path="url(#${id})">
+    ${floorGrid(VX(100),VY(62),VY(110),VX(0),VX(200))}
+    <g opacity=".10" fill="#22C4FF"><path d="M${VX(0)} ${VY(0)} L${VX(46)} ${VY(0)} L${VX(0)} ${VY(40)}Z"/><path d="M${VX(200)} ${VY(10)} L${VX(150)} ${VY(0)} L${VX(200)} ${VY(46)}Z"/></g>
+    ${inner}
+  </g>
+  <path d="${d}" fill="none" stroke="#3A4E66" stroke-width="7"/>
+  <path d="${d}" fill="none" stroke="url(#gBrand)" stroke-width="2.5" opacity=".7"/>
+  ${over}`;
+}
+/* official-style HADO scoreboard: [TEAM RED | logo + round | TEAM BLUE] (+ optional round timer) */
+function scoreboard(cx,y,s,red,round,blue,timer){
+  const bw=180,cw=74,g=6,h=96,W=bw*2+cw+g*2, x0=-W/2;
+  const blk=(x,w)=>`<rect x="${x}" y="0" width="${w}" height="${h}" fill="rgba(6,8,12,.80)" stroke="rgba(255,255,255,.10)" stroke-width="1.5"/>`;
+  const team=(x,name,col,score)=>`${blk(x,bw)}
+    <text x="${x+bw/2}" y="23" text-anchor="middle" font-family="Manrope" font-weight="800" font-size="15" fill="#FFF" letter-spacing=".06em">${name}</text>
+    <rect x="${x+14}" y="30" width="${bw-28}" height="3.5" rx="1.75" fill="${col}"/>
+    <text x="${x+bw/2}" y="86" text-anchor="middle" font-family="Manrope" font-weight="800" font-size="54" fill="#FFF">${score}</text>`;
+  const cx0=x0+bw+g+cw/2;
+  let out=`<g transform="translate(${cx},${y}) scale(${s})">
+    ${team(x0,"TEAM RED","#FF3D57",red)}
+    ${blk(x0+bw+g,cw)}
+    <g transform="translate(${cx0},16)" fill="none" stroke="#FFF" stroke-width="2.6" stroke-linecap="round">
+      <path d="M-4 -7 A8 8 0 1 0 -4 7"/><path d="M3 -9 A11 11 0 1 0 3 9"/><circle cx="-6" cy="0" r="2.2" fill="#FFF" stroke="none"/></g>
+    <text x="${cx0}" y="42" text-anchor="middle" font-family="Unbounded" font-weight="800" font-size="12" fill="#FFF" letter-spacing=".04em">HADO</text>
+    <text x="${cx0}" y="84" text-anchor="middle" font-family="Manrope" font-weight="800" font-size="34" fill="#FFF">${round}</text>
+    ${team(x0+bw+g+cw+g,"TEAM BLUE","#22D3FF",blue)}`;
+  if(timer) out+=`<g transform="translate(${W/2+12},0)"><rect width="104" height="40" rx="8" fill="rgba(6,8,12,.80)" stroke="rgba(255,178,30,.55)" stroke-width="1.5"/>
+    <circle cx="20" cy="20" r="9" fill="none" stroke="#FFB21E" stroke-width="2.4"/><path d="M20 14 V20 L24 23" stroke="#FFB21E" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <text x="38" y="28" font-family="Manrope" font-weight="800" font-size="22" fill="#FFF">${timer}</text></g>`;
+  return out+`</g>`;
+}
+function hud(ammo,shield,petals){  return `${label(300,670,"ПАТРОНЫ","#FFB21E",22,"start")}
+    ${ammoRow(300,684,40,26,10,ammo)}
+    ${shieldBar(300,726,290,20,shield)}
+    ${label(286,744,"ЩИТ","#7EEBFF",22,"end")}
+    ${label(VX(172),VY(80)-88,"ЛЕПЕСТКИ","#7FB0FF",22)}
+    ${petalInd(VX(172),VY(80),68,petals,"B")}`;
+}
+
+/* ===================== scene builders ===================== */
+function build(){
+  /* ---- scene 1 ---- */
+  document.getElementById("sc1svg").innerHTML = `
+    <g opacity=".9">${player(250,712,1.7,"B","#DCE5EC")}</g>
+    <g opacity=".95">${player(1670,712,1.7,"R","#C9B9BE")}</g>
+    ${trail(390,708,1330,708,46)}
+    <g stroke="#9FF3FF" stroke-width="4" stroke-linecap="round" opacity=".7"><path d="M1060 660 H1180 M980 760 H1130 M1150 735 H1240"/></g>
+    ${ball(1336,708,3.4)}
+    ${star(1460,640,3,"#C3F332")}${star(1500,780,2.2,"#22D3FF")}${star(1420,770,1.6,"#C3F332")}`;
+
+  /* ---- scene 2 (view through the glasses) ---- */
+  const C2={x:VX(100),y:455}, s=2.1;
+  const flying=[[C2.x-275,C2.y-120,-35,-1,-1],[C2.x+275,C2.y-120,40,1,-1],[C2.x+240,C2.y+135,145,1,1],[C2.x-240,C2.y+135,-150,-1,1]];
+  document.getElementById("sc2svg").innerHTML = visorStage("vc2", `
+      ${fig(C2.x,C2.y+14,2.4,"#8E9AA5",-6)}
+      <ellipse cx="${C2.x-8}" cy="${C2.y-108}" rx="62" ry="16" fill="none" stroke="#FFB21E" stroke-width="5" stroke-dasharray="12 9"/>
+      <g filter="url(#glow)">${star(C2.x-70,C2.y-112,3,"#FFD23A")}${star(C2.x+44,C2.y-128,2.3,"#FFD23A")}${star(C2.x+58,C2.y-98,1.8,"#FFD23A")}</g>
+      ${flying.map(([x,y,r,dx,dy])=>`
+        <g stroke="#FF6B80" stroke-width="4" stroke-linecap="round" opacity=".55"><path d="M${x-dx*62} ${y-dy*50} L${x-dx*112} ${y-dy*90} M${x-dx*40-dy*26} ${y-dy*30+dx*26} L${x-dx*84-dy*26} ${y-dy*64+dx*26}"/></g>
+        <g transform="translate(${x},${y}) rotate(${r}) scale(${s})" opacity=".92" filter="url(#glow)"><use href="#petalRf"/></g>`).join("")}
+      <g fill="#FF6B80" opacity=".9">
+        <path d="M${C2.x-120} ${C2.y-80} l20 -8 l-6 20z"/><path d="M${C2.x+110} ${C2.y-90} l18 6 l-14 12z"/><path d="M${C2.x+120} ${C2.y+80} l12 -14 l9 18z"/><path d="M${C2.x-130} ${C2.y+90} l-14 -6 l4 16z"/>
+        <path d="M${C2.x-160} ${C2.y} l-16 -4 l8 14z"/><path d="M${C2.x+160} ${C2.y+10} l16 4 l-10 12z"/></g>
+      <circle cx="${C2.x+6}" cy="${C2.y+10}" r="46" fill="none" stroke="#fff" stroke-width="4" opacity=".55"/>
+      <g stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".85"><path d="M${C2.x-62} ${C2.y-40} l-16 -14 M${C2.x+70} ${C2.y-36} l16 -14 M${C2.x+72} ${C2.y+56} l16 14 M${C2.x-60} ${C2.y+58} l-16 14"/></g>
+      <use href="#cross" transform="translate(${C2.x},${C2.y+4}) scale(3.8)"/>
+      ${hud([1,1,0,0,0,0],.4,[1,1,1,1])}`,
+    `${scoreboard(C2.x,198,1,3,5,6,"0:47")}${pill(C2.x,648,"ВСЕ 4 ВЫБИТЫ!","#FF8E9E",26)}`);
+
+  /* ---- scene 3 ---- */
+  const C3={x:VX(100),y:445};
+  document.getElementById("sc3svg").innerHTML = visorStage("vc3", `
+      ${player(C3.x,C3.y,2.1,"R","#B8A6AC")}
+      ${trail(1010,800,C3.x+78,C3.y+70,58)}
+      ${ball(C3.x+78,C3.y+70,2.5)}
+      <use href="#cross" transform="translate(${C3.x},${C3.y}) scale(3.8)"/>
+      ${hud([1,1,1,0,0,0],.55,[1,1,1,1])}`,
+    `<g stroke="#C3F332" stroke-width="7" fill="none" stroke-linecap="round" opacity=".95">
+       <path d="M${VX(30)} ${VY(26)} Q${VX(18)} ${VY(40)} ${VX(30)} ${VY(54)}" marker-end="url(#arrL)"/>
+       <path d="M${VX(170)} ${VY(26)} Q${VX(182)} ${VY(40)} ${VX(170)} ${VY(54)}" marker-end="url(#arrL)"/></g>
+     ${label(VX(30),VY(26)-20,"ГОЛОВОЙ","#C3F332",22)}${label(VX(170),VY(26)-20,"ГОЛОВОЙ","#C3F332",22)}
+     ${scoreboard(C3.x,198,1,3,5,6,"0:47")}
+     ${label(566,386,"ШАР ЛЕТИТ","#C3F332",26,"end")}${label(566,420,"В КРЕСТИК","#C3F332",26,"end")}
+     <path d="M576 404 L664 436" stroke="#C3F332" stroke-width="3" stroke-linecap="round"/>`);
+  document.getElementById("sc3fig").innerHTML = `
+    <use href="#figS" transform="translate(4,0)"/>
+    <path d="M56 48 L44 68 L62 60" stroke="#DCE5EC" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".28"/>
+    <path d="M56 48 L82 50 L106 50" stroke="#DCE5EC" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <rect x="94" y="45" width="6" height="10" rx="1.5" fill="#C3F332"/>
+    <circle cx="108" cy="50" r="5.5" fill="#DCE5EC"/>
+    <g stroke="#C3F332" stroke-width="2" stroke-linecap="round" opacity=".85"><path d="M70 38 L88 38 M66 62 L84 62"/></g>
+    <rect x="112" y="45" width="52" height="10" rx="5" fill="url(#gTrail)"/>
+    <use href="#ball" transform="translate(172,50)"/>
+    <text x="112" y="80" font-family="Manrope" font-weight="800" font-size="10" fill="#C3F332">датчик</text>
+    <path d="M110 72 L100 58" stroke="#C3F332" stroke-width="1.4"/>`;
+
+  /* ---- scene 4 (infographic) ---- */
+  const O={x:640,y:430}, P={x:1110,y:430};
+  const bz=(t,a,c,b)=>(1-t)*(1-t)*a+2*t*(1-t)*c+t*t*b;
+  const G0=[300,640], GC=[720,560], G2=[P.x-62,P.y+80], tb=.62, BX=bz(tb,G0[0],GC[0],G2[0]), BY=bz(tb,G0[1],GC[1],G2[1]);
+  const TX=bz(.38,G0[0],GC[0],G2[0]), TY=bz(.38,G0[1],GC[1],G2[1]);
+  document.getElementById("sc4svg").innerHTML = `
+    <defs><pattern id="dots4" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.8" fill="rgba(255,255,255,.10)"/></pattern>
+      <marker id="arrR" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.4" markerHeight="3.4" orient="auto"><path d="M0 0 L10 5 L0 10 L2.5 5Z" fill="#FF8E9E"/></marker></defs>
+    <rect x="48" y="186" width="1296" height="668" rx="28" fill="rgba(255,255,255,.03)" stroke="rgba(255,255,255,.12)" stroke-width="2"/>
+    <rect x="48" y="186" width="1296" height="668" rx="28" fill="url(#dots4)"/>
+    ${player(O.x-170,O.y,1.6,"R","#B8A6AC",.14)}${player(O.x-85,O.y,1.6,"R","#B8A6AC",.3)}${player(O.x,O.y,1.6,"R","#C9B9BE")}
+    <path d="M${O.x-190} 280 H${O.x+150}" stroke="#FF8E9E" stroke-width="10" stroke-linecap="round" marker-end="url(#arrR)"/>
+    ${label(O.x-20,244,"СОПЕРНИК ДВИЖЕТСЯ","#FF8E9E",28)}
+    <g transform="translate(${P.x},${P.y})">
+      <circle r="124" fill="rgba(195,243,50,.06)" stroke="#C3F332" stroke-width="5" stroke-dasharray="14 12"/>
+      <g opacity=".33">${player(0,0,1.6,"R","#B8A6AC")}</g>
+    </g>
+    <use href="#cross" transform="translate(${P.x},${P.y}) scale(4)"/>
+    ${label(P.x,P.y+176,"ЦЕЛЬСЯ СЮДА","#C3F332",36)}
+    ${label(P.x,P.y+218,"туда, где он будет","#E2E8EE",28,"middle","Manrope",800)}
+    <path d="M300 612 L505 500" stroke="#FF6B80" stroke-width="5" stroke-dasharray="10 10" stroke-linecap="round" opacity=".85"/>
+    <g transform="translate(512,496)" stroke="#FF3D57" stroke-width="9" stroke-linecap="round"><path d="M-16 -16 L16 16 M16 -16 L-16 16"/></g>
+    ${pill(420,452,"МИМО","#FF6B80",24)}
+    <path d="M${G0[0]} ${G0[1]} Q${GC[0]} ${GC[1]} ${G2[0]} ${G2[1]}" fill="none" stroke="#C3F332" stroke-width="7" stroke-dasharray="18 14" stroke-linecap="round" marker-end="url(#arrL)"/>
+    ${trail(TX,TY,BX,BY,40)}${ball(BX,BY,2.1)}
+    ${player(210,690,1.3,"B","#DCE5EC")}
+    ${label(210,812,"ТЫ","#7FB0FF",30)}`;
+  document.getElementById("sc4ammo").innerHTML = `
+    ${ammoRow(6,34,50,78,10,[1,1,1,1,.5,0])}
+    <g transform="translate(404,73)" stroke="#FFB21E" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)">
+      <path d="M18 -6 A20 20 0 1 1 4 -19"/><path d="M-1 -27 L5 -19 L-4 -12"/></g>
+    ${label(6+4*60+25,24,"+","#FFD23A",30,"middle","Unbounded",900)}`;
+
+  /* ---- scene 5 ---- */
+  const bar100=`<rect x="8" y="128" width="72" height="8" rx="4" fill="url(#gBrand)"/><text x="86" y="135" font-family="Manrope" font-weight="800" font-size="9" fill="#C3F332">100%</text>`;
+  const shieldWall=`<g filter="url(#glow)"><rect x="118" y="20" width="18" height="100" rx="3" fill="url(#scanS)" stroke="#7EEBFF" stroke-width="2"/></g>
+    <text x="127" y="12" text-anchor="middle" font-family="Unbounded" font-weight="800" font-size="9.5" fill="#7EEBFF">ЩИТ!</text>`;
+  const nb=(x,y,n,c)=>`<g transform="translate(${x},${y})"><circle r="6.2" fill="${c}"/><text y="3.2" text-anchor="middle" font-family="Unbounded" font-weight="900" font-size="8" fill="#05070a">${n}</text></g>`;
+  const SK="#FFD2B0", JB="#2F74FF", JB2="#1F55C8", PANT="#1E2A3A";
+  const toonBody=`
+    <path d="M50 50 L40 68 L44 84" stroke="${JB2}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="44" cy="87" r="5" fill="#E8B898"/>
+    <path d="M44 92 L37 119 M53 92 L60 118" stroke="${PANT}" stroke-width="11" stroke-linecap="round" fill="none"/>
+    <ellipse cx="35" cy="123" rx="8.5" ry="4.5" fill="#C3F332"/><ellipse cx="64" cy="122" rx="8.5" ry="4.5" fill="#C3F332"/>
+    <rect x="35" y="40" width="31" height="56" rx="14" fill="${JB}"/><path d="M37 68 H64" stroke="#C3F332" stroke-width="3"/>
+    <circle cx="51" cy="22" r="16" fill="${SK}"/>
+    <path d="M35 21 Q35 5 52 6 Q65 7 67 17 Q57 11 46 14 Q40 16 35 21Z" fill="#3A2A22"/>
+    <path d="M36 19.5 H52" stroke="#0A0F15" stroke-width="3"/>
+    <rect x="50" y="14" width="20" height="11" rx="5.5" fill="#0A0F15"/><rect x="60" y="16.5" width="8" height="6" rx="3" fill="#22D3FF"/>
+    <circle cx="57" cy="29" r="2.4" fill="#FF9C8A" opacity=".7"/>
+    <path d="M59 31 Q63 35 67 30" stroke="#7A3B2A" stroke-width="1.9" fill="none" stroke-linecap="round"/>`;
+  const AC=g=>g?["#2C4A7E","#8C7466","#647A34"]:[JB,SK,"#C3F332"];
+  const armDown=(g)=>{const c=AC(g);return `<g><path d="M55 48 L58 72 L60 93" stroke="${c[0]}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="60" cy="97" r="6" fill="${c[1]}"/><rect x="55" y="84" width="10" height="5.5" rx="1.6" fill="${c[2]}" transform="rotate(84 60 86.5)"/></g>`};
+  const armUp=(g)=>{const c=AC(g);return `<g><path d="M55 48 L74 63 L80 37" stroke="${c[0]}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="80" cy="32" r="6" fill="${c[1]}"/><rect x="75" y="40" width="10" height="5.5" rx="1.6" fill="${c[2]}" transform="rotate(-78 80 42.5)"/></g>`};
+  document.getElementById("sc5a").innerHTML = `
+    ${toonBody}${armDown(true)}${armUp(false)}
+    <path d="M73 104 Q99 86 91 44" stroke="#C3F332" stroke-width="3.2" fill="none" stroke-linecap="round" marker-end="url(#arrL)"/>
+    ${nb(72,90,1,"#9DABB8")}${nb(95,26,2,"#C3F332")}
+    ${shieldWall}
+    <rect x="8" y="128" width="72" height="8" rx="4" fill="#1B2430" stroke="#3A4656" stroke-width="1"/>${bar100}`;
+  document.getElementById("sc5b").innerHTML = `
+    ${toonBody}${armUp(true)}${armDown(false)}
+    <path d="M92 32 Q106 66 78 102" stroke="#22D3FF" stroke-width="3.2" fill="none" stroke-linecap="round" marker-end="url(#arrC)"/>
+    ${nb(95,22,1,"#9DABB8")}${nb(70,113,2,"#22D3FF")}
+    ${shieldWall}
+    <rect x="8" y="128" width="72" height="8" rx="4" fill="#1B2430" stroke="#3A4656" stroke-width="1"/>${bar100}`;
+  document.getElementById("sc5c").innerHTML = `
+    <use href="#visor" fill="url(#gScene)"/>
+    <g clip-path="url(#visorClip)">
+      <g stroke="#22C4FF" stroke-width=".7" opacity=".25"><path d="M0 70 H200 M0 80 H200 M0 92 H200"/>
+        <path d="M100 58 L20 110 M100 58 L60 110 M100 58 L140 110 M100 58 L180 110 M100 58 L-40 110 M100 58 L240 110"/></g>
+      <g transform="translate(52,50) scale(.34)"><use href="#figF" style="color:#B8A6AC" transform="translate(0,6)"/><use href="#flowerR"/></g>
+      <rect x="0" y="0" width="200" height="110" fill="url(#gRedFlash)"/>
+      <g transform="translate(118,50) scale(1.5)"><use href="#ball"/></g>
+      <g stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".9"><path d="M136 36 l7 -6 M140 52 h9 M134 66 l7 6"/></g>
+      <g transform="translate(34,76)">${[0,1,2,3,4,5].map(i=>i<2?`<rect x="${i*10}" y="0" width="8" height="5" rx="1.2" fill="url(#gAmmo)"/>`:`<rect x="${i*10}" y="0" width="8" height="5" rx="1.2" fill="none" stroke="#FFB21E" stroke-width=".9" opacity=".6"/>`).join("")}</g>
+      <rect x="34" y="84" width="58" height="5" rx="2.5" fill="#152030" stroke="#FF3D57" stroke-width="1"/>
+      <rect x="34" y="84" width="40" height="5" rx="2.5" fill="none" stroke="#FF8E9E" stroke-width=".8" stroke-dasharray="2 1.6"/>
+      <text x="34" y="99" font-family="Unbounded" font-weight="800" font-size="7" fill="#FFF">ЩИТ 0%</text>
+      ${petalInd(168,78,17,[1,1,0,1],"B")}
+    </g>
+    <use href="#visor" fill="none" stroke="#FF3D57" stroke-width="2.4"/>
+    ${scoreboard(100,8,.2,3,5,6,"")}`;
+
+  /* ---- scene 6 ---- */
+  document.getElementById("sc6svg").innerHTML = `
+    ${player(210,640,2.1,"B","#DCE5EC")}
+    ${player(1710,640,2.1,"R","#C9B9BE")}
+    ${trail(1240,300,1530,300,30)}${ball(1540,300,2.2)}
+    ${star(380,330,3,"#C3F332")}${star(1540,820,2.4,"#22D3FF")}${star(330,860,2,"#22D3FF")}`;
+
+  /* dots */
+  document.getElementById("dots").innerHTML = SCENES.map(()=>"<i></i>").join("");
+}
+
+/* ===================== timeline ===================== */
+function sceneAt(t){
+  let cur=SCENES[0];
+  for(const s of SCENES) if(t>=s.start-0.6) cur=s;
+  return cur;
+}
+function seek(t){
+  const sc=sceneAt(t);
+  document.querySelectorAll(".scene").forEach(e=>e.classList.toggle("on",e.id==="sc"+sc.n));
+  const top=document.getElementById("top");
+  top.classList.toggle("hide",!sc.title);
+  document.getElementById("topNum").textContent=sc.n-1;
+  document.getElementById("topTitle").textContent=sc.title;
+  [...document.getElementById("dots").children].forEach((d,i)=>{d.className=(i+1===sc.n?"on":(i+1<sc.n?"done":""));});
+  let sub="";
+  for(const [txt,a,b] of sc.subs) if(t>=a-0.05 && t<b+0.3) sub=txt;
+  document.getElementById("sub").textContent=sub;
+  document.getElementById("prog").style.width=(Math.min(1,t/TOTAL)*1920).toFixed(1)+"px";
+  window.__t=t;
+}
+window.seek=seek; window.SCENES=SCENES;
+
+/* overlap / out-of-frame check (?check=1) */
+function check(){
+  const subEl=document.getElementById("sub"), sr=subEl.getBoundingClientRect(), bad=[];
+  const act=document.querySelector(".scene.on");
+  const els=[...act.querySelectorAll("text,.card,.chip,.tile,.hado,.tagline,img,use,polygon,g[transform]")];
+  for(const e of els){
+    const r=e.getBoundingClientRect(); if(!r.width) continue;
+    const name=(e.tagName+"."+(e.className.baseVal??e.className)+" "+(e.textContent||"").trim().slice(0,24));
+    if(r.left<-1||r.top<-1||r.right>1921||r.bottom>1081) bad.push("OUT "+name+" "+[r.left,r.top,r.right,r.bottom].map(Math.round));
+    if(subEl.textContent && r.bottom>sr.top-4 && r.right>sr.left && r.left<sr.right && !e.closest("#sub")) bad.push("SUB "+name+" bottom="+Math.round(r.bottom)+" subTop="+Math.round(sr.top));
+  }
+  document.getElementById("check").textContent="CHECK subTop="+Math.round(sr.top)+" n="+bad.length+"\n"+bad.join("\n");
+}
+
+const q=new URLSearchParams(location.search);
+const want=+(q.get("scene")||1), tParam=q.get("t");
+build();
+seek(tParam!==null?+tParam:SCENES[Math.min(6,Math.max(1,want))-1].key);
+const fontsReady=Promise.all([
+  document.fonts.load('900 100px Unbounded','HADO Щит'),document.fonts.load('800 40px Unbounded','ЦЕЛЬ ИГРЫ'),
+  document.fonts.load('800 40px Manrope','Хочешь играть'),document.fonts.load('700 40px Manrope','Целься'),
+  document.fonts.load('600 40px Unbounded','А')]).catch(()=>{}).then(()=>document.fonts.ready);
+fontsReady.then(()=>{document.body.classList.add("ready"); if(q.get("check")) check();});
+setTimeout(()=>document.body.classList.add("ready"),4000);
+</script>
+</body>
+</html>
